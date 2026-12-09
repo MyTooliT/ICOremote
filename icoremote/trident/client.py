@@ -264,6 +264,7 @@ def validate_presign_url(response: requests.Response) -> str:
         )
         raise PresignError
 
-    logger.info(f"Got presigned URL for upload: {presigned_url}")
+    # The query string of a presigned URL is a credential: it is not logged
+    logger.info(f"Got presigned URL for upload: {presigned_url.split('?')[0]}")
 
     return presigned_url

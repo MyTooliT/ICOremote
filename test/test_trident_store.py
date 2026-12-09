@@ -215,3 +215,20 @@ def test_refresh_sends_the_refresh_request(fake: FakeTrident) -> None:
     assert [(r["method"], r["path"]) for r in fake.requests] == [
         ("POST", f"/{BASE_PATH}/auth/refresh")
     ]
+
+
+def test_presigned_url_is_logged_without_its_query(caplog) -> None:
+    """the query string of the URL is a credential"""
+
+    response = requests.Response()
+    response.status_code = 200
+    response._content = json.dumps(  # noqa: SLF001
+        {"presignedUrl": "http://s3.example/obj?signature=secret&x=1"}
+    ).encode()
+
+    with caplog.at_level("INFO"):
+        url = validate_presign_url(response)
+
+    assert url == "http://s3.example/obj?signature=secret&x=1"
+    assert "http://s3.example/obj" in caplog.text
+    assert "secret" not in caplog.text
