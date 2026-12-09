@@ -75,15 +75,19 @@ class RemoteStore(Protocol):
         metadata: dict[str, Any],
         *,
         virtual_group: str | None = None,
-    ) -> None:
-        """Upload the file at ``path`` as a new object called ``name``"""
+    ) -> RemoteObject | None:
+        """Upload the file at ``path`` as a new object called ``name``
+
+        ``metadata`` is what the application knows about the recording (the
+        index of ICOschema). Returns the object (``None`` if the backend does
+        not report it)."""
 
     def replace(
         self,
         remote_id: str,
         path: str | PathLike[str],
         metadata: dict[str, Any] | None = None,
-    ) -> None:
+    ) -> RemoteObject | None:
         """Replace the content of the object ``remote_id`` with the file"""
 
     def download(
