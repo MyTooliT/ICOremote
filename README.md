@@ -1,7 +1,7 @@
 # ICOremote
 
-Upload, update and download of recordings for a remote target: Trident today,
-S3-compatible storage next. A small library: its only dependency is
+Upload, update and download of recordings for a remote target: Trident or
+S3-compatible storage. A small library: its only dependency is
 `requests`, so it can be embedded in ICOapi on an edge device. It never opens
 a recording; the application extracts the metadata with ICOschema and passes
 it in.

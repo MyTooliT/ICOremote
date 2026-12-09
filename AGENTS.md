@@ -1,7 +1,7 @@
 Project rules:
-- ICOremote is a library (and later an optional container) that uploads,
+- ICOremote is a library (with an optional container) that uploads,
   updates and downloads recordings to a remote target: Trident or
-  S3-compatible storage. 
+  S3-compatible storage.
 - **No HDF5 code.** The package never opens a recording. Index extraction and
   all file reading go through ICOschema, in the application that uses this
   package.
