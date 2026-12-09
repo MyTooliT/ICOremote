@@ -201,3 +201,17 @@ def test_validate_presign_url_rejects_errors() -> None:
     good.status_code = 200
     good._content = b'{"presignedUrl": "https://x/y"}'
     assert validate_presign_url(good) == "https://x/y"
+
+
+def test_refresh_sends_the_refresh_request(fake: FakeTrident) -> None:
+    """``refresh`` called a method that does not exist"""
+
+    client = make_client(fake)
+    client.authenticate()
+    fake.requests.clear()
+
+    client.refresh()
+
+    assert [(r["method"], r["path"]) for r in fake.requests] == [
+        ("POST", f"/{BASE_PATH}/auth/refresh")
+    ]

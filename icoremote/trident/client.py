@@ -236,7 +236,7 @@ class StorageClient:
         self.connection.authenticate()
 
     def refresh(self, *args, **kwargs):
-        self.connection.refresh()
+        self.connection.refresh_authentication()
 
     def is_authenticated(self):
         return self.connection.is_authenticated()
