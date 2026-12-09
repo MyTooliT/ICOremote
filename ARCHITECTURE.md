@@ -25,7 +25,8 @@
 
 ## Tests
 
-`test/test_s3_*.py` run against real S3 servers in Docker (RustFS and
-SeaweedFS, see `test/conftest.py`), not against a mock; they are skipped
+`test/test_s3_*.py` run against real S3 servers in Docker (RustFS, SeaweedFS
+and Garage, see `test/conftest.py`), not against a mock; they are skipped
 without Docker (`ICOREMOTE_NO_DOCKER=1` skips them on purpose). MinIO no
-longer publishes images. Nothing was run against Hetzner Object Storage.
+longer publishes images. Nothing was run against Hetzner Object Storage; Garage (a small self-hosted store of a different
+design) stands in for "any S3-compatible service".

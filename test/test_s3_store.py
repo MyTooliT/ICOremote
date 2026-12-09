@@ -196,7 +196,9 @@ def test_authenticate_errors(server: Server, bucket: str) -> None:
     assert not missing.is_authenticated()
 
 
-def test_connection_test_with_full_access(store: S3Store) -> None:
+def test_connection_test_with_full_access(
+    server: Server, store: S3Store
+) -> None:
     """Everything works; the probe leaves nothing behind"""
 
     result = store.test()
@@ -208,7 +210,7 @@ def test_connection_test_with_full_access(store: S3Store) -> None:
         True,
     )
     assert result.can_delete
-    assert result.conditional_writes
+    assert result.conditional_writes == server.conditional_writes
     assert store.list_objects() == []
     assert list(store.client.list_objects()) == []
 

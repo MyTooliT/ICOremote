@@ -146,10 +146,17 @@ class S3Store:
     ) -> RemoteObject:
         """Upload a new recording and its index
 
-        Raises ``ConflictError`` if the object exists (on servers that
-        support conditional writes).
+        Raises ``ConflictError`` if the object exists. The store looks first
+        (not atomic); a server that supports conditional writes also refuses
+        the write itself, so two uploads at the same time cannot both win.
         """
 
+        try:
+            self.client.head_object(self._key(name))
+        except ObjectNotFoundError:
+            pass
+        else:
+            raise ConflictError(f"{name} exists already")
         return self._put(path, name, metadata, if_none_match=True)
 
     def replace(
@@ -163,9 +170,18 @@ class S3Store:
         """Replace a recording and its index
 
         With ``expected_etag`` the write only happens if the object still has
-        that ETag (``ConflictError`` otherwise, on servers that support
-        conditional writes). Without ``metadata`` the index keeps what it had.
+        that ETag (``ConflictError`` otherwise). The store looks first (not
+        atomic); a server that supports conditional writes also refuses the
+        write itself. Without ``metadata`` the index keeps what it had.
         """
+
+        if expected_etag is not None:
+            try:
+                current = self.client.head_object(self._key(remote_id)).etag
+            except ObjectNotFoundError as error:
+                raise ConflictError(f"{remote_id} was deleted") from error
+            if current != expected_etag:
+                raise ConflictError(f"{remote_id} changed on the server")
 
         if metadata is None:
             old = self.get_index(remote_id)
