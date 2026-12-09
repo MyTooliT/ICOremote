@@ -54,7 +54,7 @@ PREFLIGHT_COMMANDS: list[list[str]] = []
 # Create a GitHub release after pushing (a workflow attaches the artifacts).
 # Without it the repo only gets a tag: the "Releases" list on GitHub stays
 # unchanged, also when a workflow publishes the package elsewhere (PyPI).
-GITHUB_RELEASE = False
+GITHUB_RELEASE = True
 # Release title, `{version}` is replaced, e.g. "Version {version}"
 RELEASE_TITLE = "{tag}"
 # Release notes files, the first existing one is used; `{version}` is

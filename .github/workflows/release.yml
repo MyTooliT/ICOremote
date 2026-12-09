@@ -1,0 +1,27 @@
+# Release files on the GitHub release. `just release X.Y.Z` tests, bumps the version, tags and pushes, and creates
+# the GitHub release (scripts/release.py, GITHUB_RELEASE = True). This workflow then builds the wheel and the source
+# archive and attaches them to that release. Nothing is published to PyPI: other repositories depend on a tag of this
+# repository (`icoremote @ git+https://github.com/MyTooliT/ICOremote@X.Y.Z`).
+name: Release files
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: astral-sh/setup-uv@v7
+      - name: Build the wheel and the source archive
+        run: uv build
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber

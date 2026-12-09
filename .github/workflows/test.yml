@@ -1,0 +1,21 @@
+# PUBLIC GitHub repo: GitHub-hosted runners only (coding-standards/standards/ci.md).
+# CI only tests: `just test` (lint, types, tests; the S3 server tests that need Docker skip themselves).
+name: Run tests
+
+on:
+  - push
+  - pull_request
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: taiki-e/install-action@just
+      - run: just test
