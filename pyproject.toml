@@ -27,7 +27,7 @@ service = [
 ]
 # Index of a recording through ICOschema (without it the index only has the size)
 index = [
-  "icoschema>=0.4.5,<1",
+  "icoschema>=0.4.6,<1",
 ]
 
 [project.scripts]

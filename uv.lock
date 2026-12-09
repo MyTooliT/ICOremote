@@ -415,7 +415,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", marker = "extra == 'service'", specifier = ">=0.136.0,<1" },
-    { name = "icoschema", marker = "extra == 'index'", specifier = ">=0.4.5,<1" },
+    { name = "icoschema", marker = "extra == 'index'", specifier = ">=0.4.6,<1" },
     { name = "python-multipart", marker = "extra == 'service'", specifier = ">=0.0.20" },
     { name = "requests", specifier = ">=2.32.0,<3" },
     { name = "uvicorn", marker = "extra == 'service'", specifier = ">=0.34.0,<1" },
@@ -435,7 +435,7 @@ dev = [
 
 [[package]]
 name = "icoschema"
-version = "0.4.5"
+version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h5py" },
@@ -444,9 +444,9 @@ dependencies = [
     { name = "pandas" },
     { name = "tdmspy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/39/cf/55257878be99a98bc623ba5119056d39eaff4a3e806909e159717474d387/icoschema-0.4.5.tar.gz", hash = "sha256:c49c897a24edd419dda434e7d96f39642c087769860d8e6d4186ee3c96a2c2ea", size = 2879981, upload-time = "2026-12-08T21:15:45.41Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/a0/c0c4a5f5b603bc08cbde8a35fd5a7e7eb6ce68199e070d36551cf201ea3a/icoschema-0.4.6.tar.gz", hash = "sha256:6bc340c746e191f2cc688e37be3cdfcfc5b552b8502b9ea26e2da8441b5b66cf", size = 2882428, upload-time = "2026-12-09T18:33:25.492Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/74/1b/485590e124fa8381b6397a0ba01ceb3694eaf6b30a9d6fe6be91b6749624/icoschema-0.4.5-py3-none-any.whl", hash = "sha256:a323d71f81a3fc15b4b44ef05bc7a2655928d4d8060ba0e8158770550021695c", size = 209987, upload-time = "2026-12-08T21:15:43.828Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/b4/db17511bb7976a95da39b0f298608a0b615e9ed3f9af3997008f95eee93c/icoschema-0.4.6-py3-none-any.whl", hash = "sha256:9091e03251ecf8517ec2666d0b3b92db4a7a352ed5938ad99b7c089975ea43a4", size = 212388, upload-time = "2026-12-09T18:33:23.953Z" },
 ]
 
 [[package]]
