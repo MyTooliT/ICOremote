@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "icoremote"
-version = "0.1.1"
+version = "0.1.2"
 description = "Upload, update and download of recordings for remote targets (Trident, S3-compatible storage)"
 readme = "README.md"
 requires-python = ">=3.13,<4"
