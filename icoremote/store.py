@@ -1,7 +1,7 @@
 """The interface of a remote target
 
-Every backend (Trident today, S3-compatible storage next) implements
-``RemoteStore``. The application (ICOapi, ICOanalyze, ICOreport-api) only
+Every backend (Trident, S3-compatible storage) implements
+``RemoteStore``. The application (for example ICOapi) only
 knows this interface and the ``Capabilities`` of the backend, so the user
 interface can hide what a target cannot do.
 """

@@ -1,6 +1,6 @@
 """The saved S3 target of an application that has no ``dataspace.yaml``
 
-Used by the Analyze and Report backends: the target (no secret) is a JSON
+Used by applications that keep one target: the target (no secret) is a JSON
 file in the data directory, the keys are in a :class:`CredentialStore`
 (``secrets/`` of the data directory, or the ``ICOREMOTE_S3_*`` environment
 variables). The store is built once and rebuilt when the target or the keys

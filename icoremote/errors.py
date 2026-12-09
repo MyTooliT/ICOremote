@@ -1,7 +1,7 @@
 """Errors of the S3 backend and of the shared helpers
 
-The Trident backend keeps its own error classes (``icoremote.trident``): which
-class reaches which handler is part of the behavior ICOapi pins.
+The Trident backend has its own error classes in
+``icoremote.trident.connection``.
 """
 
 

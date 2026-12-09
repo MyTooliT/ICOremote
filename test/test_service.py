@@ -73,7 +73,7 @@ def write(client: TestClient, name: str, content: bytes) -> Path:
 
 
 def test_open_setup_is_refused() -> None:
-    """Listening on the network needs a token or a decision"""
+    """Listening beyond loopback needs a token or ``allow_open``"""
 
     with raises(ValueError, match="ICOREMOTE_TOKEN"):
         Settings(host="0.0.0.0").check()
