@@ -55,6 +55,9 @@ PREFLIGHT_COMMANDS: list[list[str]] = []
 # Without it the repo only gets a tag: the "Releases" list on GitHub stays
 # unchanged, also when a workflow publishes the package elsewhere (PyPI).
 GITHUB_RELEASE = True
+# Mark the GitHub release as a pre-release (the `published` workflow still runs).
+# Set to False for the first release that is meant to be used as it is.
+PRERELEASE = True
 # Release title, `{version}` is replaced, e.g. "Version {version}"
 RELEASE_TITLE = "{tag}"
 # Release notes files, the first existing one is used; `{version}` is
@@ -206,6 +209,7 @@ def create_github_release(version: str, tag: str) -> None:
         "--title",
         RELEASE_TITLE.format(tag=tag, version=version),
         *(["--notes-file", notes] if notes else ["--generate-notes"]),
+        *(["--prerelease"] if PRERELEASE else []),
     )
 
 
