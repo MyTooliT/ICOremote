@@ -18,6 +18,9 @@ from icoremote.trident.connection import (
 
 logger = logging.getLogger(__name__)
 
+PUT_TIMEOUT = (10, 300)
+"""Seconds to connect and to wait for the answer to the PUT of a file"""
+
 
 @dataclass
 class FileUploadDetails:
@@ -137,7 +140,7 @@ class StorageClient:
         presigned_url = validate_presign_url(presigned_url_response)
 
         with open(file_path, "rb") as f:
-            return requests.put(presigned_url, data=f)
+            return requests.put(presigned_url, data=f, timeout=PUT_TIMEOUT)
 
     def update_file(self, file_id: int, file_path: str | PathLike):
         presigned_url_response = self.connection.get(
@@ -147,7 +150,7 @@ class StorageClient:
         presigned_url = validate_presign_url(presigned_url_response)
 
         with open(file_path, "rb") as f:
-            return requests.put(presigned_url, data=f)
+            return requests.put(presigned_url, data=f, timeout=PUT_TIMEOUT)
 
     # -- The interface of ``icoremote.store.RemoteStore`` ---------------------
     #

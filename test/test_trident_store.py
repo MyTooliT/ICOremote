@@ -243,3 +243,26 @@ def test_login_error_is_the_exported_class(fake: FakeTrident) -> None:
 
     with raises(AuthorizationError):
         make_client(fake).authenticate()
+
+
+def test_file_put_has_a_timeout(
+    fake: FakeTrident, tmp_path: Path, monkeypatch
+) -> None:
+    """the PUT of a file (upload and update) has a timeout"""
+
+    seen = []
+    real = requests.put
+
+    def put(*args, **kwargs):
+        seen.append(kwargs.get("timeout"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(requests, "put", put)
+    path = tmp_path / "file.bin"
+    path.write_bytes(b"content")
+    client = make_client(fake)
+
+    client.upload(path, "file.bin", {})
+    client.replace("7", path)
+
+    assert seen == [(10, 300), (10, 300)]
