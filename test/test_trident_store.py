@@ -15,6 +15,7 @@ from pytest import fixture, raises
 from icoremote import Capabilities, RemoteStore
 from icoremote.testing.fake_trident import BASE_PATH, FakeTrident
 from icoremote.trident import (
+    AuthorizationError,
     FileUploadDetails,
     PresignError,
     StorageClient,
@@ -232,3 +233,13 @@ def test_presigned_url_is_logged_without_its_query(caplog) -> None:
     assert url == "http://s3.example/obj?signature=secret&x=1"
     assert "http://s3.example/obj" in caplog.text
     assert "secret" not in caplog.text
+
+
+def test_login_error_is_the_exported_class(fake: FakeTrident) -> None:
+    """one set of error classes (the client defined its own, so
+    ``except AuthorizationError`` never caught what the connection raised)"""
+
+    fake.login_status = 401
+
+    with raises(AuthorizationError):
+        make_client(fake).authenticate()

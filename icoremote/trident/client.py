@@ -12,22 +12,11 @@ from icoremote.trident.connection import (
     METHODS,
     BearerAuthConnection,
     BearerAuthRoutes,
+    PresignError,
     RouteDescription,
 )
 
 logger = logging.getLogger(__name__)
-
-
-class HostNotFoundError(HTTPException):
-    """Error for host not found"""
-
-
-class AuthorizationError(HTTPException):
-    """Error for authorization error"""
-
-
-class PresignError(HTTPException):
-    """Error representing failure in presigning"""
 
 
 @dataclass
