@@ -18,8 +18,26 @@ dependencies = [
   "requests>=2.32.0,<3",
 ]
 
+[project.optional-dependencies]
+# The container (icoremote.service); the library itself needs only requests
+service = [
+  "fastapi>=0.136.0,<1",
+  "uvicorn>=0.34.0,<1",
+  "python-multipart>=0.0.20",
+]
+# Index of a recording through ICOschema (without it the index only has the size)
+index = [
+  "icoschema>=0.4.5,<1",
+]
+
+[project.scripts]
+icoremote-service = "icoremote.service.__main__:main"
+
 [dependency-groups]
 dev = [
+  "fastapi>=0.136.0,<1",
+  "httpx>=0.28.0,<1",
+  "uvicorn>=0.34.0,<1",
   "mypy>=2.1.0",
   "pytest>=9.0.2",
   "ruff>=0.17.4",

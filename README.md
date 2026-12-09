@@ -24,3 +24,15 @@ See `ARCHITECTURE.md` for the modules.
 just setup   # uv sync
 just test    # check (ruff, mypy), then the tests
 ```
+
+## Service (container)
+
+`icoremote[service]` adds `icoremote-service`, the same `/api/v1/remote/*`
+routes as ICOapi as a small FastAPI app, for hosts without a workspace
+backend. Settings (environment): `ICOREMOTE_DATA_DIR` (`/data`),
+`ICOREMOTE_FILES_DIR` (`/files`), `ICOREMOTE_HOST` (`127.0.0.1`),
+`ICOREMOTE_PORT` (`33240`), `ICOREMOTE_TOKEN` (bearer token of every route but
+`/health`). Listening beyond loopback without a token is refused unless
+`ICOREMOTE_ALLOW_OPEN=1`. Without ICOschema (`icoremote[index]`) the index of
+a recording holds only its size. `docker compose up` starts it
+(see `compose.yaml`).

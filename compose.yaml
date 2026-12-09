@@ -1,0 +1,15 @@
+# ICOremote as a service.
+# The token is required because the service listens on the network of the
+# container: set ICOREMOTE_TOKEN (for example in an .env file).
+services:
+  icoremote:
+    build: .
+    ports:
+      - "127.0.0.1:33240:33240"
+    environment:
+      ICOREMOTE_TOKEN: ${ICOREMOTE_TOKEN:?set ICOREMOTE_TOKEN}
+    volumes:
+      - icoremote-data:/data # target, keys (secrets/), sync record
+      - ./recordings:/files # the recordings to upload and download
+volumes:
+  icoremote-data:
