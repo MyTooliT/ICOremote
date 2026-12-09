@@ -117,12 +117,21 @@ def token_guard(token: str | None) -> Callable[..., None]:
         if token is None:
             return
         given = (authorization or "").removeprefix("Bearer ").strip()
-        if not hmac.compare_digest(given.encode(), token.encode()):
-            raise HTTPException(
-                status_code=401,
-                detail="A valid bearer token is needed.",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+        if hmac.compare_digest(given.encode(), token.encode()):
+            return
+        kind = "auth_invalid" if given else "auth_required"
+        # Structured error format (``{"detail": [{loc, msg, type}]}``)
+        raise HTTPException(
+            status_code=401,
+            detail=[
+                {
+                    "loc": ["header", "authorization"],
+                    "msg": "A valid bearer token is needed.",
+                    "type": kind,
+                }
+            ],
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     return check
 

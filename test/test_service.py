@@ -113,9 +113,15 @@ def test_token_guards_everything_but_health(tmp_path: Path) -> None:
 
     assert client.get(f"{API}/health").json() == {"status": "ok"}
     assert client.get(f"{API}/remote/target").status_code == 401
+    missing = client.get(f"{API}/capabilities")
+    assert missing.json()["detail"][0]["type"] == "auth_required"
     wrong = {"Authorization": "Bearer nope"}
     assert client.get(f"{API}/remote/target", headers=wrong).status_code == 401
     right = {"Authorization": "Bearer secret"}
+    refused = client.get(f"{API}/capabilities", headers=wrong)
+    assert refused.json()["detail"][0]["type"] == "auth_invalid"
+    answer = client.get(f"{API}/capabilities", headers=right).json()
+    assert answer["api_level"] == 1
     assert client.get(f"{API}/remote/target", headers=right).status_code == 200
 
 

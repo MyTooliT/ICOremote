@@ -2,14 +2,16 @@
 
 # -- Imports ------------------------------------------------------------------
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
-from icoremote.service.router import Hooks, create_router
+from icoremote.service.router import Hooks, create_router, token_guard
 from icoremote.service.settings import Settings
 from icoremote.sync import SyncRecord
 from icoremote.target import TargetFile
 
 API_PREFIX = "/api/v1"
+API_LEVEL = 1
+"""Level of this API (a client may refuse a lower one)"""
 
 # -- Functions ----------------------------------------------------------------
 
@@ -41,5 +43,19 @@ def create_app(settings: Settings, hooks: Hooks | None = None) -> FastAPI:
         """For a program that waits for the service to start"""
 
         return {"status": "ok"}
+
+    @app.get(
+        f"{API_PREFIX}/capabilities",
+        dependencies=[Depends(token_guard(settings.token))],
+    )
+    def capabilities() -> dict[str, object]:
+        """What a client asks first: the level of the API (and, with the
+        token guard, whether the token is right)"""
+
+        return {
+            "api_level": API_LEVEL,
+            "remote": True,
+            "token_required": settings.token is not None,
+        }
 
     return app
