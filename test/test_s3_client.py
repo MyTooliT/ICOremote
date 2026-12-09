@@ -223,3 +223,25 @@ def test_virtual_host_addressing_url() -> None:
     assert path._url("a/b c") == "https://s3.example.com/bucket/a/b%20c"
     assert virtual._url("a/b c") == "https://bucket.s3.example.com/a/b%20c"
     assert requests  # imported for the type of the session
+
+
+def test_docker_needs_a_linux_daemon(monkeypatch) -> None:
+    """A daemon for Windows containers cannot start the Linux S3 servers"""
+
+    import subprocess  # noqa: PLC0415
+
+    from icoremote.testing import s3_server  # noqa: PLC0415
+
+    def info(os_type: str):
+        def run(command, **_options):
+            assert command[:2] == ["docker", "info"]
+            return subprocess.CompletedProcess(command, 0, os_type + "\n", "")
+
+        return run
+
+    monkeypatch.delenv("ICOREMOTE_NO_DOCKER", raising=False)
+    monkeypatch.setattr(s3_server.shutil, "which", lambda _name: "docker")
+    monkeypatch.setattr(s3_server.subprocess, "run", info("windows"))
+    assert not s3_server.docker_available()
+    monkeypatch.setattr(s3_server.subprocess, "run", info("linux"))
+    assert s3_server.docker_available()

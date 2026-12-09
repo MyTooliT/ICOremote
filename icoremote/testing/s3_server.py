@@ -92,12 +92,16 @@ def docker_available() -> bool:
 
     if os.environ.get("ICOREMOTE_NO_DOCKER") or shutil.which("docker") is None:
         return False
-    return (
-        subprocess.run(
-            ["docker", "info"], capture_output=True, check=False, timeout=30
-        ).returncode
-        == 0
+    # The servers are Linux images: a daemon that runs Windows containers
+    # (the Windows runners of GitHub) cannot start them
+    result = subprocess.run(
+        ["docker", "info", "--format", "{{.OSType}}"],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
     )
+    return result.returncode == 0 and result.stdout.strip() == "linux"
 
 
 def wait_for(endpoint: str, seconds: float = 60) -> None:
