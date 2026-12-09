@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -52,6 +53,8 @@ class FakeTrident:  # pylint: disable=too-many-instance-attributes
         self.register_status = 200
         self.upload_url_status = 200
         self.put_status = 200
+        self.put_delay = 0.0
+        """Seconds the server takes before it answers the PUT of a file"""
         self.upload_url_payload: dict[str, Any] | None = None
         # Number of authorized requests (not login or refresh) that are
         # answered with 401 before they work
@@ -153,6 +156,8 @@ class FakeTrident:  # pylint: disable=too-many-instance-attributes
         prefix = f"/{BASE_PATH}"
 
         if method == "PUT" and path.startswith("/s3/"):
+            if self.put_delay:
+                time.sleep(self.put_delay)
             if self.put_status // 100 == 2:
                 self.stored[path] = body
             return self.put_status, None
