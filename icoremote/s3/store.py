@@ -14,6 +14,7 @@ or encrypted objects) and how a download is checked.
 
 # -- Imports ------------------------------------------------------------------
 
+import dataclasses
 import json
 import logging
 import os
@@ -134,6 +135,28 @@ class S3Store:
             if name.startswith((INDEX_FOLDER + "/", PROBE_FOLDER + "/")):
                 continue
             objects.append(_remote_object(name, item))
+        return objects
+
+    def list_with_index(self) -> list[RemoteObject]:
+        """The recordings with the hash and the index of each
+
+        ``details["sha256"]`` and ``details["recording"]`` come from the
+        index object, if it describes the object as it is now (its ETag is
+        the one of the object: another writer may have replaced the data
+        since).
+        """
+
+        indexes = self.list_indexes()
+        objects = []
+        for item in self.list_objects():
+            index = indexes.get(item.name)
+            details: dict[str, Any] = {}
+            if index and index.get("etag") == item.etag:
+                details = {
+                    "sha256": index.get("sha256"),
+                    "recording": index.get("recording"),
+                }
+            objects.append(dataclasses.replace(item, details=details))
         return objects
 
     def upload(
