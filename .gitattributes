@@ -1,0 +1,4 @@
+# Text files are LF everywhere (also on Windows checkouts), so Prettier and rustfmt agree on every OS
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

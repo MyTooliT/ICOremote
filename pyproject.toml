@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "icoremote"
+version = "0.1.0"
+description = "Upload, update and download of recordings for remote targets (Trident, S3-compatible storage)"
+readme = "README.md"
+requires-python = ">=3.13,<4"
+authors = [
+  {name = "Moritz Breurather", email = "breurather@ift.at"},
+  {name = "René Schwaiger", email = "rene.schwaiger@ift.at"},
+]
+# The only dependency is requests, which ICOapi has anyway: the package must
+# stay small enough for an edge device (see ARCHITECTURE.md).
+dependencies = [
+  "requests>=2.32.0,<3",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=2.1.0",
+  "pytest>=9.0.2",
+  "ruff>=0.17.4",
+  "types-requests",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["icoremote"]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+  "E", "W",  # pycodestyle
+  "F",       # pyflakes
+  "I",       # isort
+  "B",       # bugbear
+  "UP",      # pyupgrade
+  "SIM",     # simplify
+  "C90",     # complexity
+  "PL",      # pylint rules
+  "RUF",
+]
+ignore = [
+  "E501",    # line length is handled by the formatter
+  "PLR0913", # too many arguments
+  "PLR2004", # magic values
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"test/**" = ["PLR0915", "S101"]
+# The Trident code is moved from ICOapi without a change of behavior (the
+# goldens of ICOapi pin it); it is cleaned up in a later, separate step.
+"icoremote/trident/*.py" = ["PLR0911", "PLR0912", "BLE001", "B904"]
+# A routing table with one branch per route of the fake server
+"icoremote/testing/*.py" = ["C901", "PLR0911", "PLR0912"]
+
+[tool.mypy]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+markers = ["hardware: depends on hardware (never run in CI)"]

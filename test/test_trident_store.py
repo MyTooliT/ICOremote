@@ -1,0 +1,203 @@
+"""The Trident backend through the ``RemoteStore`` interface
+
+The methods of the interface must send exactly what the old methods send.
+"""
+
+# -- Imports ------------------------------------------------------------------
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+
+import requests
+from pytest import fixture, raises
+
+from icoremote import Capabilities, RemoteStore
+from icoremote.testing.fake_trident import BASE_PATH, FakeTrident
+from icoremote.trident import (
+    FileUploadDetails,
+    PresignError,
+    StorageClient,
+    validate_presign_url,
+)
+
+# -- Fixtures -----------------------------------------------------------------
+
+
+@fixture(name="fake")
+def fixture_fake() -> Iterator[FakeTrident]:
+    """Running fake Trident server"""
+
+    fake = FakeTrident()
+    fake.start()
+    yield fake
+    fake.stop()
+
+
+def make_client(fake: FakeTrident) -> StorageClient:
+    """Client for the fake server"""
+
+    return StorageClient(
+        f"http://{fake.domain}/{BASE_PATH}", "user", "secret", fake.domain
+    )
+
+
+def remote_object(identifier: int, name: str) -> dict:
+    """Object as Trident lists it"""
+
+    return {
+        "id": identifier,
+        "bucket": "common",
+        "objectname": name,
+        "name": name,
+        "description": None,
+        "metadata": {},
+        "created_at": "2026-01-01T00:00:00Z",
+        "s3_lastmodified": "2026-01-02T00:00:00Z",
+        "s3_size": 7,
+        "origin": "api",
+        "author": "user",
+        "type": "file",
+        "etag": "abc",
+        "last_status": "available",
+        "last_status_time": "2026-01-01T00:00:00Z",
+        "secrets_count": 0,
+        "access_total_count": 0,
+        "access_week_count": 0,
+        "last_access_time": None,
+        "active_offerings_count": 0,
+        "virtual_group": None,
+    }
+
+
+# -- Tests --------------------------------------------------------------------
+
+
+def test_client_is_a_remote_store(fake: FakeTrident) -> None:
+    """The client implements the interface"""
+
+    assert isinstance(make_client(fake), RemoteStore)
+
+
+def test_capabilities(fake: FakeTrident) -> None:
+    """Trident lists, uploads and has an index, but no download yet"""
+
+    assert make_client(fake).capabilities == Capabilities(
+        can_list=True,
+        can_read=False,
+        can_write=True,
+        metadata_index=True,
+        virtual_groups=True,
+        async_status=True,
+    )
+
+
+def test_list_objects(fake: FakeTrident) -> None:
+    """Objects are listed independent of the backend"""
+
+    fake.list_payload = {
+        "files": [remote_object(4, "a.hdf5")],
+        "total": 1,
+        "page": 1,
+        "size": 1,
+    }
+    store = make_client(fake)
+    store.authenticate()
+
+    objects = store.list_objects()
+
+    assert [
+        (o.remote_id, o.name, o.size, o.etag, o.status) for o in objects
+    ] == [("4", "a.hdf5", 7, "abc", "available")]
+    assert objects[0].last_modified == "2026-01-02T00:00:00Z"
+    assert objects[0].details["bucket"] == "common"
+
+
+def transcript_of(operation, path: Path) -> list[dict]:
+    """Requests that ``operation(client)`` sends to a fresh fake server
+
+    Every call has its own server, so that the tokens it hands out start
+    again with the first one.
+    """
+
+    fake = FakeTrident()
+    fake.start()
+    try:
+        client = make_client(fake)
+        client.authenticate()
+        fake.requests.clear()
+        operation(client)
+        return fake.transcript((path,))
+    finally:
+        fake.stop()
+
+
+def test_upload_sends_what_upload_file_sends(tmp_path: Path) -> None:
+    """``upload`` and ``upload_file`` send the same requests"""
+
+    path = tmp_path / "file.hdf5"
+    path.write_bytes(b"content")
+    metadata = {"attributes": {"pre_metadata": {"profile": "p"}}}
+
+    old = transcript_of(
+        lambda client: client.upload_file(
+            path,
+            FileUploadDetails(
+                key="file.hdf5",
+                name="file.hdf5",
+                metadata=metadata,
+                virtual_group="root/p",
+            ),
+        ),
+        path,
+    )
+    new = transcript_of(
+        lambda client: client.upload(
+            path, "file.hdf5", metadata, virtual_group="root/p"
+        ),
+        path,
+    )
+
+    assert new == old
+    assert [entry["method"] for entry in old] == ["POST", "POST", "PUT"]
+    assert json.loads(old[1]["raw"])["virtual_group"] == "root/p"
+
+
+def test_replace_sends_what_update_file_sends(tmp_path: Path) -> None:
+    """``replace`` and ``update_file`` send the same requests"""
+
+    path = tmp_path / "file.hdf5"
+    path.write_bytes(b"content")
+
+    old = transcript_of(lambda client: client.update_file(9, path), path)
+    new = transcript_of(lambda client: client.replace("9", path), path)
+
+    assert new == old
+    assert [entry["method"] for entry in old] == ["POST", "GET", "PUT"]
+
+
+def test_download_is_not_available(fake: FakeTrident, tmp_path: Path) -> None:
+    """Trident has no download yet"""
+
+    with raises(NotImplementedError):
+        make_client(fake).download("1", tmp_path / "file.hdf5")
+
+
+def test_validate_presign_url_rejects_errors() -> None:
+    """A failed answer or an empty URL is a ``PresignError``"""
+
+    failed = requests.Response()
+    failed.status_code = 500
+    with raises(PresignError):
+        validate_presign_url(failed)
+
+    empty = requests.Response()
+    empty.status_code = 200
+    empty._content = b'{"presignedUrl": ""}'
+    with raises(PresignError):
+        validate_presign_url(empty)
+
+    good = requests.Response()
+    good.status_code = 200
+    good._content = b'{"presignedUrl": "https://x/y"}'
+    assert validate_presign_url(good) == "https://x/y"
