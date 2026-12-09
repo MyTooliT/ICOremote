@@ -222,7 +222,7 @@ def test_presigned_url_is_logged_without_its_query(caplog) -> None:
 
     response = requests.Response()
     response.status_code = 200
-    response._content = json.dumps(  # noqa: SLF001
+    response._content = json.dumps(
         {"presignedUrl": "http://s3.example/obj?signature=secret&x=1"}
     ).encode()
 
