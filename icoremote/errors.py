@@ -38,3 +38,7 @@ class RemoteResponseError(RemoteError):
         super().__init__(message)
         self.status = status
         self.code = code
+
+
+class NotConfiguredError(RemoteError):
+    """There is no target, or it has no (valid) target or credentials"""
