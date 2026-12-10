@@ -117,6 +117,18 @@ def wait_for(endpoint: str, seconds: float = 60) -> None:
     raise TimeoutError(f"{endpoint} does not answer")
 
 
+def pull(image: str) -> None:
+    """Pull an image that is not there yet: a first pull can take minutes, more
+    than the start of the container may"""
+
+    subprocess.run(
+        ["docker", "pull", "--quiet", image],
+        capture_output=True,
+        check=True,
+        timeout=900,
+    )
+
+
 def start(arguments: list[str], port: int) -> str:
     """Start a container and return its ID"""
 
@@ -251,6 +263,7 @@ def running_server(kind: str, directory: Path) -> Iterator[Server]:
     directory.mkdir(parents=True, exist_ok=True)
     port = free_port()
     if kind == "rustfs":
+        pull("rustfs/rustfs")
         container = start(
             [
                 "9000",
@@ -265,6 +278,7 @@ def running_server(kind: str, directory: Path) -> Iterator[Server]:
     elif kind == "garage":
         config = directory / "garage.toml"
         config.write_text(GARAGE_CONFIG)
+        pull("dxflrs/garage:v2.6.0")
         container = start(
             [
                 "3900",
@@ -304,6 +318,7 @@ def running_server(kind: str, directory: Path) -> Iterator[Server]:
                 }
             )
         )
+        pull("chrislusf/seaweedfs")
         container = start(
             [
                 "8333",
